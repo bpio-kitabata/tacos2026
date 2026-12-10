@@ -330,7 +330,10 @@ html:not(.seen) .ch{animation-delay:calc(var(--i) * 45ms + 2.2s)}
 .chip-ing i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ol)}
 .chip-ing.ghost{position:fixed;left:0;top:0;z-index:95;pointer-events:none;background:var(--card);border-color:var(--acc);box-shadow:0 20px 40px -10px #000}
 #bmsg{margin:0;min-height:1.7em;color:var(--acc);font-weight:700}
-#bout{border-radius:22px;padding:20px 22px;display:flex;flex-direction:column;gap:8px;animation:rise .5s both}
+#bout{border-radius:22px;padding:20px 22px;display:flex;flex-direction:column;gap:10px;animation:rise .5s both}
+.scan{color:var(--acc)}
+.spinbar{height:6px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}.spinbar i{display:block;height:100%;width:40%;background:linear-gradient(90deg,var(--pink),var(--acc));border-radius:6px;animation:scanbar 1s ease-in-out infinite alternate}
+@keyframes scanbar{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 @media (max-width:860px){.bgrid{grid-template-columns:1fr}}
 </style>
 <section id="builder" class="sec" style="padding-top:0"><div class="wrap">
@@ -586,16 +589,43 @@ $$('.chip-ing').forEach(b => {
   });
 });
 $('#breset').addEventListener('click', () => { items = []; $('#bmsg').textContent = ''; $('#bout').hidden = true; drawTaco(); });
+const SHELLN = { corn: 'コーン', blue: '青いコーン', flour: '小麦粉', fried: '揚げ' };
+const RULES = [
+  [4, 6, () => shell === 'fried', () => '揚げトルティーヤを選んだ、食感にこだわるサクもち派のあなた。maison tacosの沖縄風タコスは、まさに「外はサクッ、中はもちもち」の揚げタコスなので、あなたの好みにドンピシャです。'],
+  [5, 6, () => shell === 'blue', () => '青いコーンを選ぶなんて、かなりの通。TACO FANATICOは青と黄色の自家製トルティーヤが名物なので、生地から味わいたいあなたに最適です。'],
+  [1, 3, () => shell === 'flour', () => 'やわらかい小麦粉トルティーヤ派のあなた。ラス ドス カラスはコーンと小麦粉のタコスを食べ比べできるので、生地の違いまで楽しめます。'],
+  [3, 5, () => items.length >= 5, () => `具材を${items.length}つも盛った、欲張りなあなた。TEXMEX FACTORYは9種類のタコスが食べ放題なので、「全部のせたい」気持ちを2時間まるごと叶えられます。`],
+  [2, 3, () => has('beef') && has('chicken'), () => '牛肉もチキンも欲しい肉食派のあなた。アシエンダのメインは、鉄板でジュージュー出てくるお肉のファヒータ。自分で巻くので、好きな肉を好きなだけ包めます。'],
+  [2, 2, () => has('beef') || has('chicken'), () => 'お肉をしっかり選んだあなたには、アシエンダの鉄板ファヒータを。焼きたてのお肉をトルティーヤで巻く、ちょっといい忘年会になります。'],
+  [1, 2, () => has('pastor') || has('shrimp'), () => `${has('pastor') ? 'アルパストール' : 'エビ'}を選ぶ冒険心のあるあなた。ラス ドス カラスはいろんなスタイルのタコスがそろい、ワインも50種類以上。具材の幅を広げたいあなたに最適です。`],
+  [5, 1, () => has('pastor'), () => 'アルパストールに合わせるなら、テキーラ100種のFANATICOで一杯、も最高です。'],
+  [2, 1, () => has('guac'), () => 'ワカモレ好きなら、アシエンダの名物ワカモレも外せません。'],
+  [3, 1, () => has('cheese'), () => 'チーズを選んだあなたには、こってりアメリカンなテックスメックスの味がよく合います。'],
+  [5, 1, () => has('salsa'), () => 'サルサでピリッと攻める辛党のあなた。キリッとしたテキーラと合わせればさらに最高です。'],
+  [5, 1, () => shell === 'corn', () => '王道のコーントルティーヤを選んだあなたには、自家製コーンの香りが自慢のFANATICOで本場の味を。'],
+  [1, 1, () => shell === 'corn', () => '王道のコーンを選んだあなた。ラス ドス カラスでは本格的なコーンのタコスが楽しめます。']
+];
+function has(k) { return items.includes(k); }
 $('#bdone').addEventListener('click', () => {
   if (!items.length) { $('#bmsg').textContent = 'まずは具材をのせてください'; return; }
-  const s = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }; const has = k => items.includes(k);
-  if (shell === 'fried') s[4] += 5; if (shell === 'blue') s[5] += 5; if (shell === 'flour') s[1] += 3; if (shell === 'corn') { s[5] += 1; s[1] += 1; }
-  if (items.length >= 5) s[3] += 4; if (has('beef') || has('chicken')) s[2] += 2; if (has('beef') && has('chicken')) s[2] += 2;
-  if (has('pastor')) { s[1] += 2; s[5] += 1; } if (has('shrimp')) s[1] += 2; if (has('guac')) s[2] += 1; if (has('cheese')) s[3] += 1; if (has('salsa')) s[5] += 1;
-  const best = Object.entries(s).sort((a, b) => b[1] - a[1])[0][0]; const out = $('#bout');
-  out.innerHTML = `<p class="qstep">YOUR TACO = </p><p class="qres">${SHOPS[best].name}</p><p class="qwhy">${SHOPS[best].why}</p><a href="#shop${best}" class="btn solid"><span class="vt">このお店を見る</span> →</a>`;
-  out.hidden = false; $('a', out).addEventListener('click', e => { e.preventDefault(); goShop(best, e.currentTarget.querySelector('.vt')); });
-  const r = stage.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 140, 9);
+  const btn = $('#bdone'); btn.disabled = true;
+  const sc = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, hit = [];
+  RULES.forEach(([n, p, c, r]) => { if (c()) { sc[n] += p; hit.push([n, p, r]); } });
+  const best = Object.entries(sc).sort((a, b) => b[1] - a[1])[0][0];
+  const why = hit.filter(h => h[0] == best).sort((a, b) => b[1] - a[1]).slice(0, 2).map(h => h[2]());
+  const uniq = [...new Set(items)].map(k => NAMES[k]);
+  const list = uniq.length > 3 ? uniq.slice(0, 3).join('と') + 'など' : uniq.join('と');
+  const out = $('#bout'); out.hidden = false;
+  out.innerHTML = `<p class="qstep">ANALYZING…</p><p class="qwhy">あなたのタコスにぴったりのお店を探しています</p><p class="qres scan" id="scan">…</p><div class="spinbar"><i></i></div>`;
+  const names = Object.values(SHOPS).map(s => s.name); let k = 0;
+  const iv = setInterval(() => { $('#scan').textContent = names[k++ % names.length]; }, 110);
+  setTimeout(() => {
+    clearInterval(iv); btn.disabled = false;
+    out.innerHTML = `<p class="qstep">IT'S A MATCH!</p><p class="qwhy">「${SHELLN[shell]}」のトルティーヤに、${list}を選んだあなたには…</p><p class="qres">${SHOPS[best].name}がピッタリ！</p>${(why.length ? why : [SHOPS[best].why]).map(w => `<p class="qwhy">${w}</p>`).join('')}<a href="#shop${best}" class="btn solid" style="align-self:flex-start"><span class="vt">このお店を見る</span> →</a>`;
+    $('a', out).addEventListener('click', e => { e.preventDefault(); goShop(best, e.currentTarget.querySelector('.vt')); });
+    const r = out.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + 40, 160, 10);
+  }, RM ? 0 : 1800);
+  out.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'nearest' });
 });
 drawTaco();
 }
