@@ -69,7 +69,7 @@ html.seen #opening{display:none}
 #dots a:hover span,#dots a.on span{opacity:1;transform:none}
 #dots a.on i{background:var(--acc);border-color:var(--acc);transform:scale(1.4)}
 @media (max-width:900px){#dots{display:none}}
-#cur{position:fixed;left:-20px;top:-20px;z-index:90;pointer-events:none;width:40px;height:40px;transition:width .2s,height .2s}
+#cur{position:fixed;left:-20px;top:-20px;z-index:2147483000;pointer-events:none;width:40px;height:40px;transition:width .2s,height .2s}
 #cur svg{width:100%;height:100%;transition:transform .25s cubic-bezier(.2,.9,.3,1.6)}
 #cur.big svg{transform:scale(1.5) rotate(-15deg)}
 html.cc,html.cc *{cursor:none!important}
@@ -510,7 +510,19 @@ body.gold::after{content:"";position:fixed;inset:0;z-index:54;pointer-events:non
 .pbmsg{min-height:1.4em;margin:10px 0 0;text-align:center;color:#C9CED6;font-weight:700}
 .pbnav{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px;flex-wrap:wrap;color:#C9CED6;font-family:var(--hl)}
 .pbnav .btn[disabled]{opacity:.35;pointer-events:none}#pbclose{margin-left:auto}
-@media (max-width:720px){.pbook{grid-template-columns:1fr}.pl{border-radius:12px 12px 0 0;box-shadow:none}.pr{border-radius:0 0 12px 12px;box-shadow:none}.ppage{min-height:0}#pbclose{margin-left:0}}
+/* 3D gilded book */
+.pbk{background:none;border:0;box-shadow:none;padding:10px 18px 14px}.pbk.gold{box-shadow:none}
+.pbook{padding:16px 18px 18px;border-radius:14px 14px 18px 18px;background:radial-gradient(120% 80% at 50% 0,#2A2A31,#0C0C10 70%);box-shadow:0 0 0 2px #FFE27A,0 0 0 5px #B8862A,0 0 0 7px #5A3E0C,0 10px 0 4px #3A280A,0 40px 70px -20px #000,0 0 60px rgba(255,210,63,.18);transform:perspective(1800px) rotateX(7deg);transform-origin:50% 100%;filter:none;margin:4px 6px 34px;animation:bopen .9s cubic-bezier(.2,1.2,.3,1)}
+@keyframes bopen{from{transform:perspective(1800px) rotateX(55deg) scale(.85);opacity:0}}
+.pbook::before{content:"";position:absolute;z-index:3;left:50%;top:10px;bottom:10px;width:30px;margin-left:-15px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.65) 42%,rgba(255,226,122,.35) 50%,rgba(0,0,0,.65) 58%,transparent);pointer-events:none}
+.pbook::after{content:"";position:absolute;z-index:4;left:calc(50% + 60px);top:calc(100% - 8px);width:18px;height:46px;z-index:-1;background:linear-gradient(90deg,#8E1020,#D7263D 50%,#8E1020);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 12px),0 100%);box-shadow:0 0 6px #000;pointer-events:none;opacity:.95}
+.ppage{z-index:1;outline:1px solid rgba(255,210,63,.35);outline-offset:-9px}
+.pl{border-radius:10px 4px 4px 12px;transform:perspective(1200px) rotateY(3deg);transform-origin:right center;box-shadow:inset -26px 0 30px -18px #000,-3px 3px 0 #E9C25A,-5px 5px 0 #8A6418,-7px 7px 0 #E9C25A,-9px 9px 0 #6B4A08}
+.pr{border-radius:4px 10px 12px 4px;transform:perspective(1200px) rotateY(-3deg);transform-origin:left center;box-shadow:inset 26px 0 30px -18px #000,3px 3px 0 #E9C25A,5px 5px 0 #8A6418,7px 7px 0 #E9C25A,9px 9px 0 #6B4A08}
+.ppage::after{content:"";position:absolute;width:26px;height:26px;bottom:6px;pointer-events:none;background:linear-gradient(135deg,transparent 46%,#FFE27A 48%,#B8862A 70%);opacity:.85}
+.pl::after{left:6px;transform:scaleX(-1)}.pr::after{right:6px}
+.pturn{z-index:2}.pen{z-index:6}
+@media (max-width:720px){.pbook{grid-template-columns:1fr}.pbook::after{display:none}.pl,.pr{transform:none;box-shadow:0 4px 0 #E9C25A,0 6px 0 #6B4A08}.pl{border-radius:12px 12px 0 0;box-shadow:none}.pr{border-radius:0 0 12px 12px;box-shadow:none}.ppage{min-height:0}#pbclose{margin-left:0}}
 #lpop{position:fixed;inset:0;z-index:96;display:grid;place-items:center;padding:16px;background:rgba(7,4,24,.72);backdrop-filter:blur(8px);animation:fin .3s}
 @keyframes fin{from{opacity:0}}
 .lpb{position:relative;display:grid;grid-template-columns:200px minmax(0,1fr);gap:26px;align-items:center;width:min(640px,100%);padding:28px;border-radius:28px;background:linear-gradient(160deg,#3A1A50,#1A0C26);border:3px solid #FFD23F;box-shadow:0 0 0 7px rgba(255,210,63,.18),0 40px 90px -20px #000;animation:lpin .7s cubic-bezier(.2,1.6,.4,1)}
