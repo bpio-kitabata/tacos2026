@@ -1079,7 +1079,7 @@ if (story) {
     if (p > .87 && !fired) { fired = true; shake = .8; for (let i = 0; i < 3; i++) setTimeout(() => burst(W * (.25 + i * .25), H * .3, 100, 11), i * 140); }
     if (p < .8) fired = false;
     // dialog
-    dlg.classList.toggle('off', li < 0); dlg.classList.toggle('last', li === L.length - 1); dlg.classList.toggle('vote', li >= L.length - 2);
+    dlg.classList.toggle('off', li < 0); dlg.classList.toggle('last', li === L.length - 1); dlg.classList.toggle('vote', li === L.length - 2);
     if (li >= 0) { const [s0, s1, who, name, text] = L[li];
       if (li !== lastLine) { lastLine = li; dname.textContent = name; pws.forEach(w => w.classList.toggle('on', w.dataset.who === who)); }
       const n = Math.round(text.length * seg(p, s0, s0 + (s1 - s0) * .55)); const shown = text.slice(0, n);
